@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kronika Krapine, sv.1</title>
+<title>Kronika kotara Krapina, sv. 1 – pretraga</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23ffd700%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2219%22 text-anchor=%22middle%22 font-family=%22monospace%22 font-weight=%22bold%22%3EK%3C/text%3E%3C/svg%3E">
 <style>
-/* Base dark theme colors */
 :root {
     --bg: #0a0a0a;
     --surface: #1a1a1a;
@@ -20,976 +20,714 @@
     --error: #ff5555;
     --info: #7db3e8;
     --warning: #ffaa33;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", "Courier New", monospace;
 }
-
-/* Base styles */
-* {
-    box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    margin: 0;
-    padding: 20px;
-    max-width: 1000px;
-    margin-left: auto;
-    margin-right: auto;
-    line-height: 1.6;
+    background: var(--bg); color: var(--text);
+    margin: 0 auto; padding: 20px; max-width: 1000px; line-height: 1.6;
 }
+body.noscroll { overflow: hidden; }
 
 /* Header */
-header {
-    margin-bottom: 30px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid var(--border);
+header.top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    margin-bottom: 24px; padding-bottom: 18px; border-bottom: 2px solid var(--border);
 }
-
-h1 {
-    color: var(--text);
-    margin: 0 0 8px 0;
-    font-size: 2.2rem;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-}
-
-.subtitle {
-    color: var(--text-muted);
-    margin: 0;
-    font-size: 1rem;
-    font-style: italic;
-}
-
-/* Search bar container */
-.search-container {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-    align-items: stretch;
-}
-
-/* Text input */
-#searchBox {
-    flex: 1 1 250px;
-    padding: 14px 18px;
-    font-size: 1rem;
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#searchBox:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.15);
-}
-
-#searchBox::placeholder {
-    color: var(--text-muted);
-}
+h1 { margin: 0 0 6px; font-size: 2.1rem; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; }
+.subtitle { color: var(--text-muted); margin: 0; font-style: italic; }
+.top-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
 /* Buttons */
-button {
-    padding: 14px 24px;
-    font-size: 1rem;
-    border: none;
-    background: var(--primary);
-    color: #000;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
-    white-space: nowrap;
+button, .btn {
+    padding: 14px 24px; font-size: 1rem; border: none; background: var(--primary); color: #000;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-family: inherit; white-space: nowrap;
+    transition: background .2s ease, box-shadow .2s ease, transform .1s ease; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+button:hover, .btn:hover { background: var(--primary-hover); box-shadow: 0 4px 12px rgba(74,158,255,.3); text-decoration: none; }
+button:active { transform: translateY(1px); }
+button.ghost, .btn.ghost { background: var(--surface-elevated); color: var(--text); border: 1px solid #3a3a3a; }
+button.ghost:hover, .btn.ghost:hover { background: #2e2e2e; box-shadow: none; }
+button.sm, .btn.sm { padding: 8px 12px; font-size: .9rem; border-radius: 6px; }
+button.link { background: none; color: var(--primary); padding: 0; font-weight: 600; box-shadow: none; }
+button.link:hover { color: var(--primary-hover); background: none; box-shadow: none; text-decoration: underline; }
+.info-button { background: var(--warning); padding: 12px 16px; font-size: 1.1rem; }
+.info-button:hover { background: #ffbb55; box-shadow: none; }
+
+/* Search */
+.search-container { display: flex; gap: 10px; margin-bottom: 16px; }
+#searchBox {
+    flex: 1 1 250px; min-width: 0; padding: 14px 18px; font-size: 1.05rem;
+    border: 2px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+#searchBox:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(74,158,255,.15); }
+#searchBox::placeholder { color: var(--text-muted); }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin-bottom: 22px; }
+.levels { border: 0; padding: 0; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; flex: 1 1 560px; }
+.levels legend { font-weight: 600; font-size: .95rem; margin-bottom: 8px; padding: 0; }
+.levels label { flex: 1 1 160px; cursor: pointer; }
+.levels input { position: absolute; opacity: 0; pointer-events: none; }
+.levels span {
+    display: block; height: 100%; padding: 10px 14px; border-radius: 8px;
+    background: var(--surface); border: 2px solid var(--border); transition: border-color .15s, background .15s;
+}
+.levels span b { display: block; font-size: .98rem; }
+.levels span small { display: block; color: var(--text-muted); font-size: .82rem; line-height: 1.35; margin-top: 2px; }
+.levels label:hover span { border-color: #444; }
+.levels input:checked + span { border-color: var(--primary); background: rgba(74,158,255,.10); }
+.levels input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
+.sort { font-size: .9rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px; }
+.sort select {
+    background: var(--surface); color: var(--text); border: 2px solid var(--border); border-radius: 8px;
+    padding: 9px 10px; font-size: .95rem; font-family: inherit;
 }
 
-button:hover {
-    background: var(--primary-hover);
-    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.3);
+/* Status + legend */
+.status { margin: 0 0 18px; color: var(--text); }
+.status .big { font-weight: 700; font-size: 1.1rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: .88rem; color: var(--text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.info-message, .error-message {
+    background: var(--surface); border-left: 4px solid var(--info); padding: 16px 20px; margin: 0 0 20px; border-radius: 6px;
 }
+.error-message { border-left-color: var(--error); color: var(--error); }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.examples button { font-family: var(--mono); font-weight: 500; }
 
-button:active {
-    transform: translateY(1px);
-}
+/* Match marks: three kinds, told apart by fill AND line style, not colour alone */
+mark { border-radius: 3px; padding: 0 2px; font-weight: 700; }
+mark.t0 { background: var(--highlight); color: #000; }
+mark.t1 { background: var(--info); color: #000; }
+mark.t2 { background: transparent; color: var(--warning); border-bottom: 2px dashed var(--warning); border-radius: 0; }
 
-button:disabled {
-    background: var(--border);
-    cursor: not-allowed;
-    opacity: 0.6;
-}
-
-/* Threshold slider control */
-.threshold-control {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 18px 20px;
-    margin-bottom: 25px;
-}
-
-.threshold-control label {
-    display: block;
-    margin-bottom: 12px;
-    font-size: 0.95rem;
-}
-
-.label-text {
-    font-weight: 600;
-    color: var(--text);
-    margin-right: 8px;
-}
-
-.threshold-value {
-    display: inline-block;
-    background: var(--primary);
-    color: #000;
-    padding: 3px 12px;
-    border-radius: 4px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    min-width: 40px;
-    text-align: center;
-}
-
-.label-hint {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    margin-left: 8px;
-}
-
-/* Range slider styling */
-#thresholdSlider {
-    width: 100%;
-    height: 8px;
-    border-radius: 4px;
-    background: var(--border);
-    outline: none;
-    -webkit-appearance: none;
-    appearance: none;
-    cursor: pointer;
-}
-
-#thresholdSlider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--primary);
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-#thresholdSlider::-webkit-slider-thumb:hover {
-    background: var(--primary-hover);
-    transform: scale(1.1);
-}
-
-#thresholdSlider::-moz-range-thumb {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--primary);
-    cursor: pointer;
-    border: none;
-    transition: background 0.2s ease, transform 0.2s ease;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-#thresholdSlider::-moz-range-thumb:hover {
-    background: var(--primary-hover);
-    transform: scale(1.1);
-}
-
-.threshold-markers {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 6px;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    padding: 0 2px;
-}
-
-/* Disclaimer */
-.disclaimer {
-    background: var(--surface-elevated);
-    border: 1px solid var(--warning);
-    border-left: 4px solid var(--warning);
-    border-radius: 8px;
-    padding: 20px 24px;
-    margin-bottom: 30px;
-}
-
-.disclaimer h3 {
-    margin: 0 0 12px 0;
-    color: var(--warning);
-    font-size: 1.15rem;
-    font-weight: 600;
-}
-
-.disclaimer p {
-    margin: 0 0 12px 0;
-    color: var(--text);
-    line-height: 1.6;
-}
-
-.disclaimer ul {
-    margin: 12px 0;
-    padding-left: 20px;
-}
-
-.disclaimer li {
-    margin-bottom: 8px;
-    color: var(--text);
-}
-
-.disclaimer li strong {
-    color: var(--text);
-}
-
-.disclaimer-footer {
-    margin-top: 12px;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    font-style: italic;
-}
-
-/* Info button */
-.info-button {
-    background: var(--warning);
-    color: #000;
-    padding: 14px 18px;
-    min-width: auto;
-    font-size: 1.2rem;
-}
-
-.info-button:hover {
-    background: #ffbb55;
-}
-
-/* Modal styles */
-.modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    background-color: rgba(0, 0, 0, 0.85);
-    animation: fadeIn 0.2s ease;
-}
-
-.modal.show {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-.modal-content {
-    background: var(--surface);
-    border: 2px solid var(--warning);
-    border-radius: 12px;
-    margin: 20px;
-    max-width: 600px;
-    width: 90%;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-    animation: slideDown 0.3s ease;
-}
-
-@keyframes slideDown {
-    from {
-        transform: translateY(-50px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-.modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 24px;
-    border-bottom: 2px solid var(--border);
-}
-
-.modal-header h3 {
-    margin: 0;
-    color: var(--warning);
-    font-size: 1.3rem;
-    font-weight: 600;
-}
-
-.close-button {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    font-size: 2rem;
-    line-height: 1;
-    cursor: pointer;
-    padding: 0;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    transition: background 0.2s ease, color 0.2s ease;
-    min-width: auto;
-}
-
-.close-button:hover {
-    background: var(--surface-elevated);
-    color: var(--text);
-    box-shadow: none;
-    transform: none;
-}
-
-.modal-body {
-    padding: 20px 24px 24px 24px;
-    color: var(--text);
-    line-height: 1.6;
-}
-
-.modal-body p {
-    margin: 0 0 16px 0;
-}
-
-.modal-body ul {
-    margin: 16px 0;
-    padding-left: 24px;
-}
-
-.modal-body li {
-    margin-bottom: 10px;
-}
-
-.modal-body li strong {
-    color: var(--text);
-}
-
-/* Loading indicator */
-.loading {
-    text-align: center;
-    padding: 40px;
-    color: var(--info);
-    font-size: 1.1rem;
-    font-style: italic;
-}
-
-/* Message styles */
-.info-message {
-    background: var(--surface);
-    border-left: 4px solid var(--info);
-    padding: 16px 20px;
-    margin: 20px 0;
-    border-radius: 6px;
-    color: var(--text);
-}
-
-.error-message {
-    background: var(--surface);
-    border-left: 4px solid var(--error);
-    padding: 16px 20px;
-    margin: 20px 0;
-    border-radius: 6px;
-    color: var(--error);
-}
-
-/* Results */
+/* Result cards */
 .result {
-    background: var(--surface);
-    padding: 18px 20px;
-    margin-bottom: 16px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    background: var(--surface); padding: 16px 20px; margin-bottom: 14px;
+    border: 1px solid var(--border); border-radius: 8px; transition: border-color .2s ease;
 }
-
-.result:hover {
-    border-color: var(--primary);
-    box-shadow: 0 4px 12px rgba(74, 158, 255, 0.15);
-    transform: translateY(-2px);
-}
-
-.page {
-    font-weight: 700;
-    color: var(--highlight);
-    font-size: 1.05rem;
-}
-
-.score {
-    color: var(--success);
-    margin-left: 10px;
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
+.result:hover { border-color: #3a4f6a; }
+.rhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.rhead .page { font-weight: 700; color: var(--highlight); font-size: 1.1rem; background: none; padding: 0; }
+.rhead .page:hover { color: #ffe44d; text-decoration: underline; box-shadow: none; }
+.rhead .meta { color: var(--text-muted); font-size: .88rem; }
+.rhead .note { color: var(--warning); font-size: .85rem; }
+.source { color: var(--text-muted); font-size: .85rem; margin-top: 4px; line-height: 1.4; }
+.source b { color: #c8c8c8; font-weight: 600; }
 .snippet {
-    margin-top: 10px;
-    line-height: 1.7;
-    color: var(--text);
+    margin-top: 10px; padding: 8px 12px; background: #141414; border-radius: 6px; border: 1px solid #222;
+    font-family: var(--mono); font-size: .9rem; line-height: 1.6; cursor: pointer; overflow-x: auto;
+}
+.snippet:hover { border-color: #3a3a3a; }
+.snippet .ln { white-space: pre-wrap; word-break: break-word; }
+.snippet .ln.ctx { color: #9a9a9a; }
+.ractions { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; align-items: center; }
+.ractions .more-here { color: var(--text-muted); font-size: .88rem; }
+#more { display: flex; justify-content: center; margin: 24px 0 40px; }
+
+/* Modal */
+.modal {
+    display: none; position: fixed; z-index: 1000; inset: 0; overflow: auto;
+    background: rgba(0,0,0,.85); padding: 20px;
+}
+.modal.show { display: flex; justify-content: center; align-items: flex-start; }
+.modal-content {
+    background: var(--surface); border: 2px solid var(--warning); border-radius: 12px;
+    max-width: 680px; width: 100%; margin: auto; box-shadow: 0 8px 32px rgba(0,0,0,.6);
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 2px solid var(--border); }
+.modal-header h3 { margin: 0; color: var(--warning); font-size: 1.3rem; }
+.close-button { background: transparent; color: var(--text-muted); font-size: 2rem; line-height: 1; padding: 0; width: 40px; height: 40px; }
+.close-button:hover { background: var(--surface-elevated); color: var(--text); box-shadow: none; }
+.modal-body { padding: 8px 24px 24px; }
+.modal-body h4 { color: var(--warning); margin: 18px 0 8px; font-size: 1.05rem; }
+.modal-body p { margin: 0 0 10px; }
+.modal-body ul { margin: 6px 0 12px; padding-left: 22px; }
+.modal-body li { margin-bottom: 8px; }
+.modal-body code { font-family: var(--mono); background: #111; padding: 1px 5px; border-radius: 4px; }
+.cite { font-size: .92rem; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 12px; margin-top: 16px; }
+
+/* Page viewer */
+.viewer { position: fixed; inset: 0; z-index: 900; background: #050505; display: flex; flex-direction: column; }
+.viewer[hidden] { display: none; }
+.vbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 12px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.vtitle { display: flex; flex-direction: column; line-height: 1.2; min-width: 120px; margin: 0 6px; }
+.vtitle span { font-weight: 700; color: var(--highlight); font-size: 1.05rem; }
+.vtitle small { color: var(--text-muted); font-size: .8rem; }
+.vgroup { display: inline-flex; align-items: center; gap: 4px; }
+.vgroup .lbl { color: var(--text-muted); font-size: .85rem; padding: 0 4px; white-space: nowrap; }
+.vspacer { flex: 1; }
+#vGoto input {
+    width: 70px; padding: 7px 8px; border-radius: 6px; border: 2px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: .9rem;
+}
+.vbody { flex: 1; display: flex; min-height: 0; }
+.vimg { flex: 3; overflow: auto; background: #111; position: relative; }
+.vimg-inner { position: relative; margin: 0 auto; }
+.vimg-inner img { display: block; width: 100%; height: auto; user-select: none; }
+.box { position: absolute; border-radius: 2px; cursor: pointer; }
+.box:hover { outline: 1px solid rgba(74,158,255,.7); background: rgba(74,158,255,.08); }
+.box.hit { background: rgba(255,215,0,.22); outline: 2px solid rgba(255,215,0,.95); }
+.box.hit.t1 { background: rgba(125,179,232,.25); outline-color: rgba(125,179,232,.95); }
+.box.hit.t2 { background: rgba(255,170,51,.15); outline: 2px dashed rgba(255,170,51,.95); }
+.box.flash { animation: flash 1.2s ease; }
+@keyframes flash { 0%, 60% { background: rgba(74,158,255,.45); outline: 3px solid var(--primary); } }
+.vtext {
+    flex: 2; overflow: auto; position: relative; padding: 14px 16px 40px; border-left: 1px solid var(--border);
+    font-family: var(--mono); font-size: .82rem; line-height: 1.5; background: #0d0d0d;
+}
+.vtext .vh { font-family: 'Segoe UI', Tahoma, sans-serif; color: var(--text-muted); font-size: .82rem; margin-bottom: 10px; }
+.vl { padding: 1px 6px; border-radius: 4px; cursor: pointer; white-space: pre-wrap; word-break: break-word; }
+.vl:hover { background: var(--surface-elevated); }
+.vl.hitline { background: #1d1b10; }
+.vl.flash { animation: flashText 1.2s ease; }
+@keyframes flashText { 0%, 60% { background: rgba(74,158,255,.3); } }
+.vempty { color: var(--text-muted); font-style: italic; }
+
+/* Toast */
+.toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1100;
+    background: var(--surface-elevated); border: 1px solid #3a3a3a; color: var(--text);
+    padding: 10px 18px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.5);
 }
 
-/* Highlight */
-mark {
-    background: var(--highlight);
-    color: #000;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-weight: 600;
+code { font-family: var(--mono); background: #111; padding: 1px 5px; border-radius: 4px; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-hover); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+    body { padding: 14px; }
+    header.top { flex-direction: column; }
+    h1 { font-size: 1.6rem; }
+    .search-container { flex-direction: column; }
+    #searchBox { flex: none; }
+    .levels label { flex-basis: 100%; }
+    .vbody { flex-direction: column; }
+    .vimg { flex: 3; }
+    .vtext { flex: 2; border-left: 0; border-top: 1px solid var(--border); }
+    .vtitle { min-width: 0; }
+    .hide-sm { display: none; }
 }
-
-/* Pagination */
-.pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-    margin-top: 35px;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-}
-
-.pagination button {
-    padding: 12px 20px;
-    font-size: 1rem;
-    background: var(--primary);
-    color: #000;
-    min-width: 110px;
-}
-
-.page-info {
-    color: var(--text);
-    padding: 0 12px;
-    font-size: 0.95rem;
-    white-space: nowrap;
-    font-weight: 500;
-}
-
-/* Links */
-a {
-    color: var(--primary);
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-a:hover {
-    color: var(--primary-hover);
-    text-decoration: underline;
-}
-
-a:focus {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
-/* Small text styling */
-small {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-}
-
-small i {
-    font-style: normal;
-}
-
-/* Mobile adjustments */
-@media (max-width: 700px) {
-    body {
-        padding: 15px;
-        font-size: 0.95rem;
-    }
-
-    h1 {
-        font-size: 1.8rem;
-    }
-    
-    .subtitle {
-        font-size: 0.9rem;
-    }
-
-    #searchBox {
-        font-size: 1rem;
-        width: 100%;
-        padding: 12px 15px;
-    }
-
-    button {
-        width: 100%;
-        font-size: 1rem;
-        padding: 12px 18px;
-    }
-    
-    .threshold-control {
-        padding: 15px 18px;
-    }
-    
-    .label-hint {
-        display: block;
-        margin-left: 0;
-        margin-top: 4px;
-    }
-    
-    .disclaimer {
-        padding: 16px 18px;
-        font-size: 0.9rem;
-    }
-    
-    .disclaimer h3 {
-        font-size: 1.05rem;
-    }
-
-    .result {
-        font-size: 0.95rem;
-        padding: 15px 16px;
-    }
-
-    .page {
-        font-size: 1rem;
-    }
-    
-    .pagination {
-        gap: 10px;
-    }
-    
-    .pagination button {
-        min-width: 90px;
-        padding: 10px 15px;
-        font-size: 0.95rem;
-    }
-    
-    .page-info {
-        font-size: 0.85rem;
-        width: 100%;
-        text-align: center;
-    }
-}
-
-/* Print styles */
-@media print {
-    body {
-        background: white;
-        color: black;
-        max-width: 100%;
-    }
-    
-    header {
-        border-bottom-color: #ccc;
-    }
-    
-    .search-container,
-    .threshold-control,
-    .disclaimer,
-    .pagination {
-        display: none;
-    }
-    
-    .result {
-        border: 1px solid #ccc;
-        page-break-inside: avoid;
-        box-shadow: none;
-    }
-    
-    mark {
-        background: yellow;
-        color: black;
-    }
-}
-
-/* Accessibility improvements */
 @media (prefers-reduced-motion: reduce) {
-    * {
-        animation: none !important;
-        transition: none !important;
-    }
+    *, html { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-
-/* High contrast mode support */
 @media (prefers-contrast: high) {
-    :root {
-        --border: #666;
-        --text: #ffffff;
-        --bg: #000000;
-    }
-    
-    button {
-        border: 2px solid currentColor;
-    }
-    
-    .result {
-        border-width: 2px;
-    }
+    :root { --border: #666; --text: #fff; --bg: #000; }
+    button { border: 2px solid currentColor; }
 }
-
-/* Focus visible for keyboard navigation */
-:focus-visible {
-    outline: 3px solid var(--primary);
-    outline-offset: 2px;
+@media print {
+    body { background: #fff; color: #000; max-width: 100%; }
+    .search-container, .controls, #more, .top-actions, .ractions { display: none; }
+    .result { border: 1px solid #ccc; page-break-inside: avoid; }
+    .snippet { background: #fff; border-color: #ccc; }
+    mark.t0, mark.t1 { background: #ff0; color: #000; }
 }
 </style>
 </head>
 <body>
 
-<header>
-    <h1>Kronika Krapine, sv.1 (A. Kozina)</h1>
-    <p class="subtitle">digitalna pretraga povijesnog dokumenta</p>
+<header class="top">
+    <div>
+        <h1>Kronika kotara Krapina, sv. 1</h1>
+        <p class="subtitle">A. Kozina (1960) · digitalna pretraga povijesnog dokumenta</p>
+    </div>
+    <div class="top-actions">
+        <button type="button" class="ghost" id="browseBtn">Listaj knjigu</button>
+        <button type="button" class="info-button" id="infoBtn" aria-label="Upute i napomene">ℹ️</button>
+    </div>
 </header>
 
-<div class="search-container">
-    <input type="text" id="searchBox" placeholder="unesite pojam za pretragu (koristite * za wildcard)" aria-label="Pojam za pretragu">
-    <button onclick="doSearch()" aria-label="Pretraži">Pretraži</button>
-    <button onclick="toggleModal()" class="info-button" aria-label="Informacije o pretrazi">ℹ️</button>
+<form class="search-container" id="searchForm" role="search">
+    <input type="search" id="searchBox" autocomplete="off" spellcheck="false"
+           placeholder='npr.  Krapina   "Gajev dom"   ugljen*   obćina'
+           aria-label="Pojam za pretragu">
+    <button type="submit">Pretraži</button>
+</form>
+
+<div class="controls">
+    <fieldset class="levels">
+        <legend>Preciznost pretrage</legend>
+        <label><input type="radio" name="level" value="0">
+            <span><b>Točno</b><small>riječ točno kako je otipkana</small></span></label>
+        <label><input type="radio" name="level" value="1" checked>
+            <span><b>Oblici i pravopis</b><small>padeži, sa i bez kvačica, stari i novi pravopis</small></span></label>
+        <label><input type="radio" name="level" value="2">
+            <span><b>Tolerantno</b><small>i riječi koje je OCR vjerojatno krivo pročitao</small></span></label>
+    </fieldset>
+    <label class="sort">Poredak rezultata
+        <select id="sortSel">
+            <option value="book">kako idu u knjizi</option>
+            <option value="best">najbolji pogodci prvo</option>
+        </select>
+    </label>
 </div>
 
-<!-- Threshold slider control -->
-<div class="threshold-control">
-    <label for="thresholdSlider">
-        <span class="label-text">Preciznost pretrage:</span>
-        <span class="threshold-value" id="thresholdValue">0.6</span>
-        <span class="label-hint">(0.1 = najstroža, 1.0 = najfleksibilnija)</span>
-    </label>
-    <input 
-        type="range" 
-        id="thresholdSlider" 
-        min="0.1" 
-        max="1.0" 
-        step="0.1" 
-        value="0.6"
-        aria-label="Prag pretrage"
-    >
-    <div class="threshold-markers">
-        <span>0.1</span>
-        <span>0.5</span>
-        <span>1.0</span>
+<div id="status" class="status" aria-live="polite"></div>
+<div id="results"></div>
+<div id="more"></div>
+
+<!-- Page viewer -->
+<div id="viewer" class="viewer" hidden role="dialog" aria-modal="true" aria-label="Pregled stranice">
+    <div class="vbar">
+        <button type="button" class="sm ghost" id="vPrev" aria-label="Prethodna stranica" title="Prethodna stranica (←)">◀</button>
+        <div class="vtitle"><span id="vTitle"></span><small id="vSub"></small></div>
+        <button type="button" class="sm ghost" id="vNext" aria-label="Sljedeća stranica" title="Sljedeća stranica (→)">▶</button>
+        <span class="vgroup" id="vHitGroup">
+            <button type="button" class="sm ghost" id="vHitPrev" aria-label="Prethodni pogodak">↑</button>
+            <span class="lbl" id="vHitInfo"></span>
+            <button type="button" class="sm ghost" id="vHitNext" aria-label="Sljedeći pogodak">↓</button>
+        </span>
+        <span class="vgroup">
+            <button type="button" class="sm ghost" id="vZoomOut" aria-label="Smanji sliku">−</button>
+            <span class="lbl" id="vZoomInfo">100%</span>
+            <button type="button" class="sm ghost" id="vZoomIn" aria-label="Povećaj sliku">+</button>
+        </span>
+        <form class="vgroup" id="vGoto">
+            <input id="vGotoInput" placeholder="str." inputmode="numeric" aria-label="Idi na stranicu knjige">
+            <button type="submit" class="sm ghost">Idi</button>
+        </form>
+        <span class="vspacer"></span>
+        <button type="button" class="sm ghost hide-sm" id="vCite">Kopiraj citat</button>
+        <a class="btn sm ghost hide-sm" id="vRaw" target="_blank" rel="noopener noreferrer">Slika ↗</a>
+        <button type="button" class="sm" id="vClose" aria-label="Zatvori pregled">✕ Zatvori</button>
+    </div>
+    <div class="vbody">
+        <div class="vimg" id="vImgPane">
+            <div class="vimg-inner" id="vImgInner"><img id="vImg" alt=""><div id="vBoxes"></div></div>
+        </div>
+        <div class="vtext" id="vText" aria-label="Prepoznati tekst stranice"></div>
     </div>
 </div>
 
-<!-- Modal popup for disclaimer -->
-<div id="infoModal" class="modal" onclick="closeModalOnBackdrop(event)">
+<!-- Info modal -->
+<div id="infoModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>⚠️ Napomena o kvaliteti pretrage</h3>
-            <button class="close-button" onclick="toggleModal()" aria-label="Zatvori">×</button>
+            <h3 id="infoTitle">Kako pretraživati</h3>
+            <button type="button" class="close-button" id="infoClose" aria-label="Zatvori">×</button>
         </div>
         <div class="modal-body">
-            <p><strong>Kvaliteta pretvorbe skenirane slike u tekst varira.</strong> Ovaj dokument je digitaliziran iz fotografija starinskog i dijialektnog teksta. Tehnologija pretvorbe slike u digitalni tekst stvara šum.</p>
+            <h4>Preciznost</h4>
             <ul>
-                <li><strong>pokušajte različite pravopise</strong> - stari standardni ili kajkavski</li>
-                <li><strong>pretražite varijacije pojma</strong> - korijene riječi ili imenice</li>
-                <li><strong>koristite wildcard (*)</strong> - npr. "krap*" pronalazi "krapina", "krapinskih", itd.</li>
-                <li><strong>prilagodite preciznost</strong> - klizač prilagođuje rezultate pretrage</li>
+                <li><strong>Točno</strong> – samo riječ točno kako je otipkana (velika i mala slova nisu bitna).</li>
+                <li><strong>Oblici i pravopis</strong> – i drugi oblici riječi (<code>Krapina</code> → Krapini, Krapinu),
+                    sa ili bez kvačica (<code>Varazdin</code> → Varaždin) te stari i novi pravopis
+                    (<code>vjesnik</code> → viestnik, <code>društvo</code> → družtvo, <code>općina</code> → obćina,
+                    <code>svijet</code> → sviet).</li>
+                <li><strong>Tolerantno</strong> – i riječi koje je program za prepoznavanje teksta (OCR) vjerojatno
+                    krivo pročitao (<code>vjesnik</code> → virstnik, vizstnik). Više pogodaka, ali i više promašaja.</li>
             </ul>
-            <br>
-                <body>Kozina, A. (1960) <i>Zbornik dokumenata Kronika kotara Krapina, sv. 1</i>, (uz stenodaktilografinju Mariju Nemec). Muzej Krapine i okolice: Krapina.</body>
-            </br>
-            <br>
-                <body>v1.0 TK</body>
-            </br>
+            <div class="legend">
+                <span><mark class="t0">točno</mark></span>
+                <span><mark class="t1">oblik / pravopis</mark></span>
+                <span><mark class="t2">moguća OCR greška</mark></span>
+            </div>
+            <h4>Posebni znakovi</h4>
+            <ul>
+                <li><code>krap*</code> – sve riječi koje počinju s „krap”; <code>kr?pina</code> – jedno bilo koje slovo.</li>
+                <li><code>"Gajev dom"</code> – riječi točno tim redom.</li>
+                <li><code>Gaj Krapina</code> – sve riječi blizu jedna drugoj (najviše 30 riječi razmaka).</li>
+            </ul>
+            <h4>Pregled stranice</h4>
+            <p>Klik na isječak ili broj stranice otvara fotografiju s označenim retcima i cijeli prepoznati tekst
+                stranice. Klik na redak teksta pokazuje ga na fotografiji i obrnuto. Strelice ← → listaju knjigu.</p>
+            <h4>Napomene o tekstu</h4>
+            <ul>
+                <li>Tekst je strojno prepoznat s fotografija snimljenih 2016. godine. Na provjerenim stranicama
+                    oko 85 % riječi prepoznato je točno, pa navode uvijek provjerite na fotografiji.</li>
+                <li>Brojevi stranica su rukom pisani brojevi iz uvezane knjige.
+                    <span id="missingNote"></span> Neke su stranice snimljene dvaput.</li>
+                <li>Iznad isječka je najbliže prepoznato zaglavlje novina (naslov, broj, datum). I ono je strojno
+                    prepisano i može sadržavati greške.</li>
+            </ul>
+            <p class="cite">Kozina, A. (1960) <i>Zbornik dokumenata: Kronika kotara Krapina, sv. 1</i>
+                (prijepis: Marija Nemec, stenodaktilograf Historijskog arhiva Varaždin).
+                Krapina: Muzej Krapine i okolice.<br>v2.0 TK</p>
         </div>
     </div>
 </div>
 
-<!-- Loading indicator -->
-<div id="loading" class="loading" style="display: none;">
-    Učitavanje podataka...
-</div>
+<div id="toast" class="toast" hidden role="status"></div>
 
-<!-- Results container -->
-<div id="results"></div>
-
-<!-- Pagination -->
-<div class="pagination" id="pagination"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
+<script src="kronika_data.js"></script>
+<script src="kronika_search.js"></script>
 <script>
 'use strict';
+(function () {
+    const $ = id => document.getElementById(id);
+    const BATCH = 20;            // result cards per "load more"
+    const MAX_SNIPPETS = 3;      // context snippets shown per page card
+    const TYPE_LABEL = ['točno', 'oblik / pravopis', 'moguća OCR greška'];
+    const CITE = p => `Kozina, A. (1960) Zbornik dokumenata: Kronika kotara Krapina, sv. 1, ${p}. Krapina: Muzej Krapine i okolice.`;
 
-let bookData = [];
-let fuse;
-let currentResults = [];
-let currentPage = 1;
-const perPage = 20;
-let currentThreshold = 0.6;
+    const state = { query: '', level: 1, sort: 'book', groups: [], shown: 0, hitsByPage: new Map() };
+    const view = { idx: -1, zoom: 1, hitLines: [], hitPos: -1, returnFocus: null };
+    let engine = null;
 
-// Initialize threshold slider
-const thresholdSlider = document.getElementById('thresholdSlider');
-const thresholdValue = document.getElementById('thresholdValue');
-
-thresholdSlider.addEventListener('input', function() {
-    currentThreshold = parseFloat(this.value);
-    thresholdValue.textContent = currentThreshold.toFixed(1);
-    
-    // Rebuild fuse with new threshold if data is loaded
-    if (bookData.length > 0) {
-        initializeFuse();
-    }
-});
-
-// Show loading state
-function showLoading(show) {
-    const loadingDiv = document.getElementById('loading');
-    const resultsDiv = document.getElementById('results');
-    const paginationDiv = document.getElementById('pagination');
-    
-    if (show) {
-        loadingDiv.style.display = 'block';
-        resultsDiv.innerHTML = '';
-        paginationDiv.innerHTML = '';
-    } else {
-        loadingDiv.style.display = 'none';
-    }
-}
-
-// Initialize Fuse.js with current threshold
-function initializeFuse() {
-    fuse = new Fuse(bookData, {
-        keys: ['paragraph'],
-        includeScore: true,
-        threshold: currentThreshold,
-        ignoreLocation: true,
-        minMatchCharLength: 2,
-        useExtendedSearch: true  // Enable wildcard support
-    });
-}
-
-// Load JSON with error handling
-showLoading(true);
-fetch('book_data.json')
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Failed to load book data');
-        }
-        return response.json();
-    })
-    .then(data => {
-        bookData = data;
-        initializeFuse();
-        showLoading(false);
-        document.getElementById('results').innerHTML = '<p class="info-message">Podaci učitani. Upišite pojam za pretragu.</p>';
-    })
-    .catch(error => {
-        showLoading(false);
-        document.getElementById('results').innerHTML = `<p class="error-message">Greška pri učitavanju: ${escapeHtml(error.message)}</p>`;
-        console.error('Error loading book data:', error);
-    });
-
-// Escape HTML to prevent XSS
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
-// Convert wildcard pattern to Fuse extended search format
-function prepareSearchQuery(query) {
-    // If query contains *, convert to Fuse.js extended search format
-    if (query.includes('*')) {
-        // Fuse uses single quote for exact match and pipe for OR
-        // For wildcards, we'll use their extended search
-        // * at end = prefix match, * at start = suffix match, * in middle = contains
-        return query; // Fuse handles * natively with extended search
-    }
-    return query;
-}
-
-// Highlight search query in snippet - XSS safe
-function highlight(text, query) {
-    if (!query || !text) return escapeHtml(text);
-    
-    // Remove wildcards for highlighting purposes
-    const cleanQuery = query.replace(/\*/g, '');
-    if (!cleanQuery) return escapeHtml(text);
-    
-    // Escape the query for safe regex use
-    const escapedQuery = cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(escapedQuery, 'gi');
-    
-    // Escape HTML first, then add mark tags
-    const escaped = escapeHtml(text);
-    return escaped.replace(regex, match => `<mark>${match}</mark>`);
-}
-
-// Display a page of results
-function displayResults(page = 1) {
-    const resultsDiv = document.getElementById('results');
-    resultsDiv.innerHTML = '';
-    const start = (page - 1) * perPage;
-    const end = start + perPage;
-    const pageResults = currentResults.slice(start, end);
-
-    if (pageResults.length === 0) {
-        resultsDiv.innerHTML = '<p class="info-message">Nema rezultata. Pokušajte s drugim pojmom, provjerite pravopis, ili povećajte prag pretrage.</p>';
-        document.getElementById('pagination').innerHTML = '';
+    if (!window.KRONIKA || !window.KronikaSearch) {
+        $('status').innerHTML = '<p class="error-message">Nije moguće učitati podatke (kronika_data.js / kronika_search.js).</p>';
         return;
     }
+    $('status').innerHTML = '<p class="info-message">Učitavanje i indeksiranje teksta…</p>';
+    setTimeout(init, 20);
 
-    // Create results elements
-    pageResults.forEach(r => {
-        const item = r.item;
-        const score = ((1 - r.score) * 100).toFixed(0);
-        const snippet = item.paragraph.length > 300 
-            ? item.paragraph.slice(0, 300) + "..." 
-            : item.paragraph;
-        
-        const div = document.createElement('div');
-        div.className = 'result';
-        
-        // Build HTML safely
-        const pageSpan = document.createElement('span');
-        pageSpan.className = 'page';
-        pageSpan.textContent = `Stranica ${item.page}`;
-        
-        const scoreSpan = document.createElement('span');
-        scoreSpan.className = 'score';
-        scoreSpan.textContent = `(${score}%)`;
-        
-        const br1 = document.createElement('br');
-        
-        const fileInfo = document.createElement('small');
-        const fileLink = document.createElement('a');
-        fileLink.href = `images/${encodeURIComponent(item.filename)}`;
-        fileLink.target = '_blank';
-        fileLink.rel = 'noopener noreferrer';
-        fileLink.textContent = item.filename;
-        
-        const fileLabel = document.createElement('i');
-        fileLabel.textContent = 'Slika: ';
-        fileInfo.appendChild(fileLabel);
-        fileInfo.appendChild(fileLink);
-        
-        const br2 = document.createElement('br');
-        
-        const textDiv = document.createElement('div');
-        textDiv.className = 'snippet';
-        // Use innerHTML only for the highlighted snippet (which is already escaped)
-        textDiv.innerHTML = highlight(snippet, document.getElementById('searchBox').value);
-        
-        div.appendChild(pageSpan);
-        div.appendChild(scoreSpan);
-        div.appendChild(br1);
-        div.appendChild(fileInfo);
-        div.appendChild(br2);
-        div.appendChild(textDiv);
-        
-        resultsDiv.appendChild(div);
-    });
-
-    // Pagination controls
-    const totalPages = Math.ceil(currentResults.length / perPage);
-    const paginationDiv = document.getElementById('pagination');
-    paginationDiv.innerHTML = '';
-
-    if (totalPages > 1) {
-        if (page > 1) {
-            const prev = document.createElement('button');
-            prev.textContent = "Prethodna";
-            prev.onclick = () => { 
-                currentPage--; 
-                displayResults(currentPage);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            };
-            paginationDiv.appendChild(prev);
-        }
-        
-        const info = document.createElement('span');
-        info.className = 'page-info';
-        info.textContent = ` Stranica ${page} od ${totalPages} (${currentResults.length} rezultata) `;
-        paginationDiv.appendChild(info);
-        
-        if (page < totalPages) {
-            const next = document.createElement('button');
-            next.textContent = "Sljedeća";
-            next.onclick = () => { 
-                currentPage++; 
-                displayResults(currentPage);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            };
-            paginationDiv.appendChild(next);
+    // ---------- helpers ----------
+    function esc(s) {
+        return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function plural(n, one, few, many) {
+        const d = n % 10, h = n % 100;
+        if (d === 1 && h !== 11) return one;
+        if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
+        return many;
+    }
+    function pageLabel(pg) { return pg.p ? 'str. ' + pg.p : 'bez broja stranice'; }
+    function renderLine(text, marks) {
+        let out = '', pos = 0;
+        (marks || []).forEach(m => {
+            out += esc(text.slice(pos, m[0])) + `<mark class="t${m[2]}" title="${TYPE_LABEL[m[2]]}">` +
+                   esc(text.slice(m[0], m[1])) + '</mark>';
+            pos = m[1];
+        });
+        return out + esc(text.slice(pos));
+    }
+    function toast(msg) {
+        const t = $('toast'); t.textContent = msg; t.hidden = false;
+        clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200);
+    }
+    function copyText(text) {
+        const done = () => toast('Citat kopiran');
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done, () => fallback());
+        } else fallback();
+        function fallback() {
+            const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) { prompt('Kopirajte citat:', text); }
+            ta.remove();
         }
     }
-}
+    function citeFor(pg) { return CITE(pg.p ? 'str. ' + pg.p : 'foto ' + pg.f); }
 
-// Perform search with validation
-function doSearch() {
-    const query = document.getElementById('searchBox').value.trim();
-    
-    if (!query) {
-        document.getElementById('results').innerHTML = '<p class="info-message">Unesite pojam za pretragu.</p>';
-        return;
+    // ---------- URL hash: shareable searches and pages ----------
+    function readHash() { return new URLSearchParams(location.hash.replace(/^#/, '')); }
+    function writeHash() {
+        const h = new URLSearchParams();
+        if (state.query) { h.set('q', state.query); if (state.level !== 1) h.set('r', state.level); if (state.sort !== 'book') h.set('s', state.sort); }
+        if (view.idx >= 0) { const pg = engine.pages[view.idx]; if (pg.p) h.set('str', pg.p); else h.set('foto', pg.n); }
+        const s = h.toString().replace(/\+/g, '%20');
+        history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
     }
-    
-    // Allow single character with wildcard
-    const cleanQuery = query.replace(/\*/g, '');
-    if (cleanQuery.length < 1) {
-        document.getElementById('results').innerHTML = '<p class="info-message">Pojam mora imati najmanje 1 znak (osim wildcard *).</p>';
-        return;
+    function applyHash() {
+        const h = readHash();
+        const q = h.get('q') || '', r = parseInt(h.get('r') || '1', 10), s = h.get('s') || 'book';
+        setLevel([0, 1, 2].includes(r) ? r : 1); $('sortSel').value = s === 'best' ? 'best' : 'book';
+        state.sort = $('sortSel').value;
+        $('searchBox').value = q;
+        if (q) doSearch(false); else showWelcome();
+        const str = h.get('str'), foto = h.get('foto');
+        let idx = -1;
+        if (str) idx = engine.pages.findIndex(p => p.p === str);
+        else if (foto) idx = engine.pages.findIndex(p => String(p.n) === foto);
+        if (idx >= 0) openViewer(idx); else if (view.idx >= 0) closeViewer(true);
     }
-    
-    if (!fuse) {
-        document.getElementById('results').innerHTML = '<p class="error-message">Podaci još nisu učitani. Pričekajte trenutak.</p>';
-        return;
+
+    // ---------- init ----------
+    function init() {
+        const t0 = performance.now();
+        engine = KronikaSearch.create(window.KRONIKA);
+        const miss = (engine.meta.missing_pages || []);
+        $('missingNote').textContent = miss.length
+            ? `Stranice ${miss.join(', ')} nisu snimljene pa ih u pretrazi nema.` : '';
+        console.log(`Indeks: ${engine.tokenCount} riječi, ${engine.vocabSize} različitih, ${Math.round(performance.now() - t0)} ms`);
+        bindUi();
+        applyHash();
+        window.addEventListener('hashchange', applyHash);
+        if (!readHash().get('str') && !readHash().get('foto')) $('searchBox').focus();
     }
-    
-    currentPage = 1;
-    const searchQuery = prepareSearchQuery(query);
-    currentResults = fuse.search(searchQuery);
-    displayResults(currentPage);
-}
 
-// Enter key support
-document.getElementById('searchBox').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') {
-        e.preventDefault();
-        doSearch();
+    function showWelcome() {
+        state.groups = []; state.query = '';
+        $('results').innerHTML = ''; $('more').innerHTML = '';
+        $('status').innerHTML = `<div class="info-message">Tekst je učitan (${engine.pages.length} fotografija, ` +
+            `${engine.tokenCount.toLocaleString('hr')} riječi). Upišite pojam ili isprobajte:` +
+            '<div class="examples">' +
+            ['Krapina', '"Gajev dom"', 'ugljen*', 'obćina', 'Zagorje', 'Gaj Krapina'].map(q =>
+                `<button type="button" class="sm ghost" data-example="${esc(q)}">${esc(q)}</button>`).join('') +
+            '</div></div>';
     }
-});
 
-// Focus search box on load
-window.addEventListener('load', function() {
-    document.getElementById('searchBox').focus();
-});
-
-// Modal toggle function
-function toggleModal() {
-    const modal = document.getElementById('infoModal');
-    modal.classList.toggle('show');
-}
-
-// Close modal when clicking on backdrop (outside modal content)
-function closeModalOnBackdrop(event) {
-    if (event.target.id === 'infoModal') {
-        toggleModal();
+    // ---------- search ----------
+    function setLevel(l) {
+        state.level = l;
+        document.querySelectorAll('input[name=level]').forEach(r => { r.checked = (+r.value === l); });
     }
-}
-
-// Close modal with Escape key
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        const modal = document.getElementById('infoModal');
-        if (modal.classList.contains('show')) {
-            toggleModal();
+    function doSearch(updateHash = true) {
+        const q = $('searchBox').value.trim();
+        state.query = q;
+        if (!q) { showWelcome(); if (updateHash) writeHash(); return; }
+        const t0 = performance.now();
+        const r = engine.search(q, state.level);
+        state.groups = engine.groupByPage(r.hits, state.sort);
+        state.hitsByPage = new Map(state.groups.map(g => [g.page, g.hits]));
+        state.shown = 0;
+        $('results').innerHTML = '';
+        renderStatus(r.hits, Math.round(performance.now() - t0));
+        renderMore();
+        if (updateHash) writeHash();
+    }
+    function renderStatus(hits, ms) {
+        const n = hits.length, p = state.groups.length;
+        if (!n) {
+            let tip = 'Provjerite pravopis ili pokušajte sa zvjezdicom (npr. <code>krap*</code>).';
+            let btn = '';
+            if (state.level < 2) btn = ' <button type="button" class="sm" data-level="2">Pokušaj tolerantno</button>';
+            $('status').innerHTML = `<p class="info-message">Nema pogodaka za <b>${esc(state.query)}</b>. ${tip}${btn}</p>`;
+            $('more').innerHTML = '';
+            return;
         }
+        const c = [0, 0, 0]; hits.forEach(h => c[h.type]++);
+        const parts = c.map((k, i) => k ? `<span><mark class="t${i}">${TYPE_LABEL[i]}</mark> ${k}</span>` : '').join('');
+        let hint = '';
+        if (state.level === 0 && c[0] < 15) hint = ' <button type="button" class="link" data-level="1">Uključi i oblike riječi i stari pravopis →</button>';
+        $('status').innerHTML = `<div><span class="big">${n} ${plural(n, 'pogodak', 'pogotka', 'pogodaka')}</span> ` +
+            `· ${p} ${plural(p, 'stranica', 'stranice', 'stranica')} <small style="color:var(--text-muted)">(${ms} ms)</small>${hint}</div>` +
+            `<div class="legend">${parts}</div>`;
     }
-});
+    function renderMore() {
+        const frag = document.createDocumentFragment();
+        state.groups.slice(state.shown, state.shown + BATCH).forEach(g => frag.appendChild(renderCard(g)));
+        state.shown = Math.min(state.groups.length, state.shown + BATCH);
+        $('results').appendChild(frag);
+        const left = state.groups.length - state.shown;
+        $('more').innerHTML = left > 0
+            ? `<button type="button" class="ghost" id="moreBtn">Prikaži još (${left} ${plural(left, 'stranica', 'stranice', 'stranica')})</button>` : '';
+    }
+    function renderCard(g) {
+        const pg = engine.pages[g.page];
+        const windows = engine.snippetWindows(g, 1);
+        const marks = engine.marksForHits(g.hits);
+        const firstLine = Math.min(...engine.hitLines(g.hits[0]));
+        const hd = engine.headerFor(g.page, firstLine);
+        const card = document.createElement('article');
+        card.className = 'result';
+        card.dataset.page = g.page;
+        const nh = g.hits.length;
+        let html = '<div class="rhead">' +
+            `<button type="button" class="page" data-open="${g.page}">${esc(pageLabel(pg))}</button>` +
+            `<span class="meta">foto ${pg.n} · ${nh} ${plural(nh, 'pogodak', 'pogotka', 'pogodaka')}</span>` +
+            (pg.note ? `<span class="note">${esc(pg.note)}</span>` : '') + '</div>';
+        if (hd) {
+            const from = hd.page === g.page ? 'na ovoj stranici' : 'sa ' + pageLabel(engine.pages[hd.page]);
+            html += `<div class="source"><b>Zaglavlje:</b> ${esc(hd.text)} <i>(${esc(from)})</i></div>`;
+        }
+        windows.slice(0, MAX_SNIPPETS).forEach(w => {
+            html += `<div class="snippet" data-open="${g.page}" data-line="${w.hitLine}" title="Otvori stranicu na ovom mjestu">`;
+            for (let li = w.from; li <= w.to; li++) {
+                const isHit = !!marks[li];
+                html += `<div class="ln${isHit ? '' : ' ctx'}">${renderLine(pg.l[li][4], marks[li])}</div>`;
+            }
+            html += '</div>';
+        });
+        const extra = windows.length - MAX_SNIPPETS;
+        html += '<div class="ractions">' +
+            `<button type="button" class="sm" data-open="${g.page}">Otvori stranicu</button>` +
+            `<button type="button" class="sm ghost" data-cite="${g.page}">Kopiraj citat</button>` +
+            (extra > 0 ? `<span class="more-here">+ još ${extra} ${plural(extra, 'mjesto', 'mjesta', 'mjesta')} na ovoj stranici</span>` : '') +
+            '</div>';
+        card.innerHTML = html;
+        return card;
+    }
 
+    // ---------- page viewer ----------
+    function openViewer(idx, focusLine) {
+        if (idx < 0 || idx >= engine.pages.length) return;
+        if (view.idx < 0) {
+            view.returnFocus = document.activeElement;
+            $('viewer').hidden = false; document.body.classList.add('noscroll');
+        }
+        view.idx = idx;
+        renderViewer(focusLine);
+        writeHash();
+        $('vClose').focus({ preventScroll: true });
+    }
+    function closeViewer(skipHash) {
+        if (view.idx < 0) return;
+        $('viewer').hidden = true; document.body.classList.remove('noscroll');
+        view.idx = -1;
+        if (!skipHash) writeHash();
+        if (view.returnFocus && document.contains(view.returnFocus)) view.returnFocus.focus({ preventScroll: true });
+    }
+    function renderViewer(focusLine) {
+        const pg = engine.pages[view.idx];
+        const hits = state.hitsByPage.get(view.idx) || [];
+        const marks = engine.marksForHits(hits);
+        // first line of each hit, in page order, with its match type
+        const hl = new Map();
+        hits.forEach(h => { const ls = engine.hitLines(h); ls.forEach(l => { if (!hl.has(l) || h.type < hl.get(l)) hl.set(l, h.type); }); });
+        view.hitLines = [...new Set(hits.map(h => Math.min(...engine.hitLines(h))))].sort((a, b) => a - b);
+        view.hitPos = -1;
+
+        $('vTitle').textContent = pageLabel(pg);
+        $('vSub').textContent = `foto ${pg.n} / ${engine.pages.length}` + (pg.note ? ' · ' + pg.note : '');
+        const src = 'images/' + encodeURIComponent(pg.f);
+        $('vRaw').href = src;
+        const img = $('vImg');
+        img.alt = 'Fotografija: ' + pageLabel(pg);
+        $('vImgInner').style.aspectRatio = pg.w + ' / ' + pg.h;
+        img.src = src;
+        applyZoom();
+
+        $('vBoxes').innerHTML = pg.l.map((l, li) => {
+            const t = hl.get(li);
+            return `<div class="box${t !== undefined ? ' hit t' + t : ''}" data-li="${li}" title="${esc(l[4])}" ` +
+                   `style="left:${l[0] * 100}%;top:${l[1] * 100}%;width:${l[2] * 100}%;height:${l[3] * 100}%"></div>`;
+        }).join('');
+
+        let th = '';
+        const hd = pg.hd ? null : engine.headerFor(view.idx, 0);
+        if (hd && hd.page !== view.idx) th += `<div class="vh">Zadnje zaglavlje prije ove stranice (${esc(pageLabel(engine.pages[hd.page]))}): ${esc(hd.text)}</div>`;
+        th += pg.l.length
+            ? pg.l.map((l, li) => `<div class="vl${marks[li] ? ' hitline' : ''}" data-li="${li}">${renderLine(l[4], marks[li])}</div>`).join('')
+            : '<p class="vempty">Na ovoj fotografiji nije prepoznat tekst.</p>';
+        $('vText').innerHTML = th;
+        $('vText').scrollTop = 0;
+
+        const n = view.hitLines.length;
+        $('vHitGroup').style.display = n ? '' : 'none';
+        $('vHitInfo').textContent = n ? `pogodak – / ${n}` : '';
+        $('vPrev').disabled = view.idx === 0;
+        $('vNext').disabled = view.idx === engine.pages.length - 1;
+        $('vGotoInput').value = '';
+
+        const target = focusLine !== undefined ? focusLine : (n ? view.hitLines[0] : undefined);
+        // the image box has a fixed aspect ratio, so line boxes are in place before the photo loads
+        requestAnimationFrame(() => { if (target !== undefined) gotoLine(target, true); else $('vImgPane').scrollTop = 0; });
+        if (target !== undefined) { view.hitPos = view.hitLines.indexOf(target); updateHitInfo(); }
+    }
+    function updateHitInfo() {
+        const n = view.hitLines.length;
+        if (n) $('vHitInfo').textContent = `pogodak ${view.hitPos >= 0 ? view.hitPos + 1 : '–'} / ${n}`;
+    }
+    function gotoLine(li, flash) {
+        const box = $('vBoxes').querySelector(`[data-li="${li}"]`);
+        const tl = $('vText').querySelector(`.vl[data-li="${li}"]`);
+        const pane = $('vImgPane');
+        if (box) {
+            pane.scrollTop = Math.max(0, box.offsetTop - pane.clientHeight * 0.35);
+            pane.scrollLeft = Math.max(0, box.offsetLeft + box.offsetWidth / 2 - pane.clientWidth / 2);
+        }
+        if (tl) {
+            const tp = $('vText');
+            tp.scrollTop = Math.max(0, tl.offsetTop - tp.clientHeight * 0.35);
+        }
+        if (flash) [box, tl].forEach(el => { if (!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
+    }
+    function stepHit(d) {
+        const n = view.hitLines.length; if (!n) return;
+        view.hitPos = view.hitPos < 0 ? (d > 0 ? 0 : n - 1) : (view.hitPos + d + n) % n;
+        gotoLine(view.hitLines[view.hitPos], true); updateHitInfo();
+    }
+    const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
+    function applyZoom() {
+        const pg = engine.pages[view.idx];
+        const pane = $('vImgPane');
+        // zoom 100% = whole page width fits the pane (never wider than the photo itself at 2x)
+        const fit = Math.min(pane.clientWidth || 600, pg.w * 2);
+        $('vImgInner').style.width = Math.round(fit * view.zoom) + 'px';
+        $('vZoomInfo').textContent = Math.round(view.zoom * 100) + '%';
+    }
+    function zoom(d) {
+        const pane = $('vImgPane');
+        const cx = (pane.scrollLeft + pane.clientWidth / 2) / pane.scrollWidth;
+        const cy = (pane.scrollTop + pane.clientHeight / 2) / pane.scrollHeight;
+        const i = Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(view.zoom) + d));
+        view.zoom = ZOOMS[i]; applyZoom();
+        pane.scrollLeft = cx * pane.scrollWidth - pane.clientWidth / 2;
+        pane.scrollTop = cy * pane.scrollHeight - pane.clientHeight / 2;
+    }
+    function gotoBookPage(v) {
+        v = v.trim().replace(/^str\.?\s*/i, '');
+        if (!v) return;
+        let idx = engine.pages.findIndex(p => p.p === v);
+        if (idx < 0 && /^\d+$/.test(v)) {
+            const n = +v, miss = engine.meta.missing_pages || [];
+            if (miss.includes(n)) { toast(`Stranica ${n} nije snimljena.`); return; }
+        }
+        if (idx < 0) { toast(`Nema stranice „${v}”.`); return; }
+        openViewer(idx);
+    }
+
+    // ---------- events ----------
+    function bindUi() {
+        $('searchForm').addEventListener('submit', e => { e.preventDefault(); doSearch(); });
+        document.querySelectorAll('input[name=level]').forEach(r => r.addEventListener('change', () => {
+            state.level = +r.value; if (state.query || $('searchBox').value.trim()) doSearch();
+        }));
+        $('sortSel').addEventListener('change', () => { state.sort = $('sortSel').value; if (state.query) doSearch(); });
+
+        document.addEventListener('click', e => {
+            const t = e.target.closest('[data-open],[data-cite],[data-example],[data-level],#moreBtn');
+            if (!t) return;
+            if (t.id === 'moreBtn') { renderMore(); return; }
+            if (t.dataset.example) { $('searchBox').value = t.dataset.example; doSearch(); return; }
+            if (t.dataset.level) { setLevel(+t.dataset.level); doSearch(); return; }
+            if (t.dataset.cite) { copyText(citeFor(engine.pages[+t.dataset.cite])); return; }
+            if (t.dataset.open) {
+                if (window.getSelection && String(window.getSelection()).length > 2) return;   // let people select text
+                openViewer(+t.dataset.open, t.dataset.line !== undefined ? +t.dataset.line : undefined);
+            }
+        });
+
+        $('browseBtn').addEventListener('click', () => openViewer(Math.max(0, engine.pages.findIndex(p => p.note === 'naslovna stranica'))));
+        $('vClose').addEventListener('click', () => closeViewer());
+        $('vPrev').addEventListener('click', () => openViewer(view.idx - 1));
+        $('vNext').addEventListener('click', () => openViewer(view.idx + 1));
+        $('vHitPrev').addEventListener('click', () => stepHit(-1));
+        $('vHitNext').addEventListener('click', () => stepHit(1));
+        $('vZoomIn').addEventListener('click', () => zoom(1));
+        $('vZoomOut').addEventListener('click', () => zoom(-1));
+        $('vCite').addEventListener('click', () => copyText(citeFor(engine.pages[view.idx])));
+        $('vGoto').addEventListener('submit', e => { e.preventDefault(); gotoBookPage($('vGotoInput').value); });
+        $('vBoxes').addEventListener('click', e => { const b = e.target.closest('.box'); if (b) gotoLine(+b.dataset.li, true); });
+        $('vText').addEventListener('click', e => { const l = e.target.closest('.vl'); if (l) gotoLine(+l.dataset.li, true); });
+        window.addEventListener('resize', () => { if (view.idx >= 0) applyZoom(); });
+
+        $('infoBtn').addEventListener('click', () => toggleInfo(true));
+        $('infoClose').addEventListener('click', () => toggleInfo(false));
+        $('infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') toggleInfo(false); });
+
+        document.addEventListener('keydown', e => {
+            const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+            if (e.key === 'Escape') {
+                if ($('infoModal').classList.contains('show')) toggleInfo(false);
+                else if (view.idx >= 0) closeViewer();
+                return;
+            }
+            if (view.idx >= 0 && !typing) {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); openViewer(view.idx - 1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); openViewer(view.idx + 1); }
+                else if (e.key === '+' || e.key === '=') zoom(1);
+                else if (e.key === '-') zoom(-1);
+                return;
+            }
+            if (e.key === '/' && !typing) { e.preventDefault(); $('searchBox').focus(); $('searchBox').select(); }
+        });
+    }
+    function toggleInfo(show) {
+        $('infoModal').classList.toggle('show', show);
+        if (show) $('infoClose').focus(); else $('infoBtn').focus();
+    }
+})();
 </script>
-
 </body>
 </html>
